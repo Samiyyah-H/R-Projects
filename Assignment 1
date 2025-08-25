@@ -1,0 +1,809 @@
+---- Why do Exploratory Data Analysis (EDA)? ----
+# We will be looking at
+## identifying outliers
+## null values
+## generating plots
+## examining correlations
+# --------------------------------------------------------------
+# In this video we will cover:
+## univariate plots for continuous variables (boxlots, historgrams)
+## bivariate plots
+## calculating correlation
+## subsetting your data frame
+## creating new variables (or features)
+
+# ---- Load packages from local library ----
+library(ggplot2)
+library(reshape2)
+library(dplyr)
+library(corrplot)
+library(utils)
+library(forcats)
+
+# ---- Import data ----
+# Remember that any back slashes need to be changed to forward slashes
+df <- read.csv('AppleStore.csv')
+
+
+
+# ---- Explore data ----
+# Q1.  Print the first 20 rows of the data frame
+ head(df,20)
+#X        id
+#1   1 281656475
+#2   2 281796108
+#3   3 281940292
+#4   4 282614216
+#5   5 282935706
+#6   6 283619399
+#7   7 283646709
+#8   8 284035177
+#9   9 284666222
+#10 10 284736660
+#11 11 284791396
+#12 12 284815117
+#13 13 284815942
+#14 14 284847138
+#15 15 284862767
+#16 16 284876795
+#17 17 284882215
+#18 18 284910350
+#19 20 284993459
+#20 21 285005463
+#track_name
+#1                                     PAC-MAN Premium
+#2                           Evernote - stay organized
+#3     WeatherBug - Local Weather, Radar, Maps, Alerts
+#4  eBay: Best App to Buy, Sell, Save! Online Shopping
+#5                                               Bible
+#6                                    Shanghai Mahjong
+#7              PayPal - Send and request money safely
+#8                             Pandora - Music & Radio
+#9                         PCalc - The Best Calculator
+#10                                        Ms. PAC-MAN
+#11                          Solitaire by MobilityWare
+#12                                   SCRABBLE Premium
+#13               Google – Search made just for mobile
+#14                   Bank of America - Mobile Banking
+#15                                           FreeCell
+#16             TripAdvisor Hotels Flights Restaurants
+#17                                           Facebook
+#18     Yelp - Nearby Restaurants, Shopping & Services
+#19  Shazam - Discover music, artists, videos & lyrics
+#20                      Crash Bandicoot Nitro Kart 3D
+#size_bytes currency price rating_count_tot
+#1   100788224      USD  3.99            21292
+#2   158578688      USD  0.00           161065
+#3   100524032      USD  0.00           188583
+#4   128512000      USD  0.00           262241
+#5    92774400      USD  0.00           985920
+#6    10485713      USD  0.99             8253
+#7   227795968      USD  0.00           119487
+#8   130242560      USD  0.00          1126879
+#9    49250304      USD  9.99             1117
+#10   70023168      USD  3.99             7885
+#11   49618944      USD  4.99            76720
+#12  227547136      USD  7.99           105776
+#13  179979264      USD  0.00           479440
+#14  160925696      USD  0.00           119773
+#15   55153664      USD  4.99             6340
+##16  207907840      USD  0.00            56194
+#17  389879808      USD  0.00          2974676
+##18  167407616      USD  0.00           223885
+#19  147093504      USD  0.00           402925
+#20   10735026      USD  2.99            31456
+#rating_count_ver user_rating
+#1                26         4.0
+#2                26         4.0
+#3              2822         3.5
+#4               649         4.0
+#5              5320         4.5
+#6              5516         4.0
+#7               879         4.0
+#8              3594         4.0
+#9                 4         4.5
+#10               40         4.0
+#11             4017         4.5
+#12              166         3.5
+#13              203         3.5
+#14             2336         3.5
+#15              668         4.5
+#16               87         4.0
+#17              212         3.5
+#18             3726         4.0
+#19              136         4.0
+#20             4178         4.0
+#user_rating_ver     ver cont_rating
+#1              4.5   6.3.5          4+
+# 2              3.5   8.2.2          4+
+# 3              4.5   5.0.0          4+
+# 4              4.5  5.10.0         12+
+# 5              5.0   7.5.1          4+
+# 6              4.0     1.8          4+
+# 7              4.5  6.12.0          4+
+# 8              4.5   8.4.1         12+
+# 9              5.0   3.6.6          4+
+# 10             4.0   4.0.4          4+
+# 11             4.5  4.10.1          4+
+## 12             2.5  5.19.0          4+
+#13             4.0    27.0         17+
+# 14             4.5   7.3.8          4+
+# 15             4.5   4.0.3          4+
+# 16             3.5    21.1          4+
+# 17             3.5    95.0          4+
+# 18             4.5 11.15.0         12+
+# 19             4.5  11.0.3         12+
+# 20             3.5   1.0.0          4+
+# prime_genre sup_devices.num
+#1              Games              38
+#2       Productivity              37
+#3            Weather              37
+#4           Shopping              37
+#5          Reference              37
+#6              Games              47
+#7            Finance              37
+#8              Music              37
+#9          Utilities              37
+#10             Games              38
+#11             Games              38
+#12             Games              37
+#13         Utilities              37
+#14           Finance              37
+#15             Games              38
+#16            Travel              37
+#17 Social Networking              37
+#18            Travel              37
+#19             Music              37
+#20             Games              47
+#ipadSc_urls.num lang.num vpp_lic
+#1                5       10       1
+#2                5       23       1
+#3                5        3       1
+#4                5        9       1
+#5                5       45       1
+#6                5        1       1
+#7                0       19       1
+#8                4        1       1
+#9                5        1       1
+#10               0       10       1
+#11               4       11       1
+#12               0        6       1
+#13               4       33       1
+#14               0        2       1
+#15               5        2       1
+#16               1       26       1
+#17               1       29       1
+#18               5       18       1
+#19               3       16       1
+#20               0        1       1
+
+# Q2. Print the dimensions of the data frame as rows and columns
+ nrow(df)
+#[1] 7197
+ ncol(df)
+#[1] 17
+
+
+# Q3.  Print information about the structure of the data frame, including
+# the class of data found in each column
+str(df)
+#'data.frame':	7197 obs. of  17 variables:
+#  $ X               : int  1 2 3 4 5 6 7 8 9 10 ...
+#$ id              : int  281656475 281796108 281940292 282614216 282935706 283619399 283646709 284035177 284666222 284736660 ...
+#$ size_bytes      : num  1.01e+08 1.59e+08 1.01e+08 1.29e+08 9.28e+07 ...
+#$ currency        : chr  "USD" "USD" "USD" "USD" ...
+#$ price           : num  3.99 0 0 0 0 0.99 0 0 9.99 3.99 ...
+#$ rating_count_tot: int  21292 161065 188583 262241 985920 8253 119487 1126879 1117 7885 ...
+#$ rating_count_ver: int  26 26 2822 649 5320 5516 879 3594 4 40 ...
+#$ user_rating     : num  4 4 3.5 4 4.5 4 4 4 4.5 4 ...
+#$ user_rating_ver : num  4.5 3.5 4.5 4.5 5 4 4.5 4.5 5 4 ...
+#$ ver             : chr  "6.3.5" "8.2.2" "5.0.0" "5.10.0" ...
+#$ cont_rating     : chr  "4+" "4+" "4+" "12+" ...
+#$ prime_genre     : chr  "Games" "Productivity" "Weather" "Shopping" ...
+#$ sup_devices.num : int  38 37 37 37 37 47 37 37 37 38 ...
+#$ ipadSc_urls.num : int  5 5 5 5 5 5 0 4 5 0 ...
+#$ lang.num        : int  10 23 3 9 45 1 19 1 1 10 ...
+#$ vpp_lic         : int  1 1 1 1 1 1 1 1 1 1 ...
+
+
+# Q4.  Print summary statistics of each column
+summary(df)
+#X               id             track_name       
+#1st Qu.: 2090   1st Qu.:6.001e+08   Class :character  
+#Mean   : 4759   Mean   :8.631e+08                     
+#3rd Qu.: 7223   3rd Qu.:1.082e+09                     
+#Max.   :11097   Max.   :1.188e+09                     
+#size_bytes          currency             price        
+#Min.   :5.898e+05   Length:7197        Min.   :  0.000  
+#1st Qu.:4.692e+07   Class :character   1st Qu.:  0.000  
+#Median :9.715e+07   Mode  :character   Median :  0.000  
+#Mean   :1.991e+08                      Mean   :  1.726  
+#3rd Qu.:1.819e+08                      3rd Qu.:  1.990  
+#Max.   :4.026e+09                      Max.   :299.990  
+#rating_count_tot  rating_count_ver    user_rating    user_rating_ver
+#Min.   :      0   Min.   :     0.0   Min.   :0.000   Min.   :0.000  
+#1st Qu.:     28   1st Qu.:     1.0   1st Qu.:3.500   1st Qu.:2.500  
+#Median :    300   Median :    23.0   Median :4.000   Median :4.000  
+#Mean   :  12893   Mean   :   460.4   Mean   :3.527   Mean   :3.254  
+#3rd Qu.:   2793   3rd Qu.:   140.0   3rd Qu.:4.500   3rd Qu.:4.500  
+#Max.   :2974676   Max.   :177050.0   Max.   :5.000   Max.   :5.000  
+#ver            cont_rating        prime_genre       
+#Length:7197        Length:7197        Length:7197       
+#Class :character   Class :character   Class :character  
+#Mode  :character   Mode  :character   Mode  :character  
+
+
+
+#sup_devices.num ipadSc_urls.num    lang.num         vpp_lic      
+#Min.   : 9.00   Min.   :0.000   Min.   : 0.000   Min.   :0.0000  
+#1st Qu.:37.00   1st Qu.:3.000   1st Qu.: 1.000   1st Qu.:1.0000  
+#Median :37.00   Median :5.000   Median : 1.000   Median :1.0000  
+#Mean   :37.36   Mean   :3.707   Mean   : 5.435   Mean   :0.9931  
+#3rd Qu.:38.00   3rd Qu.:5.000   3rd Qu.: 8.000   3rd Qu.:1.0000  
+#Max.   :47.00   Max.   :5.000   Max.   :75.000   Max.   :1.0000
+
+
+# ---- Subset data ----
+# --------------------------------------------------------------
+#
+# There are columns that we're not interested in so let's
+# create a subset of the data that only contains
+# specific columns
+# There are many ways to do this. For example:
+# Option 1: Create a vector of the names of the columns that we want to
+# use to build a subset of the data, and use these to index the data frame object
+#
+# Q5.  Create new Data Frame, new_set with the following 
+#      "size_bytes", "rating_count_tot", "rating_count_ver", "user_rating",
+#       "price", "sup_devices.num", "cont_rating", "prime_genre"
+# you can use a variable to save the colum names.
+ 
+new_vars <- c("size_bytes", "rating_count_tot","rating_count_ver", "user_rating","price", "sup_devices.num","cont_rating", "prime_genre")
+ new_set <-df[new_vars]
+
+ #size_bytes rating_count_tot rating_count_ver user_rating
+ #1    100788224            21292               26         4.0
+ #2    158578688           161065               26         4.0
+ #3    100524032           188583             2822         3.5
+ # 4   128512000           262241              649         4.0
+ #5     92774400           985920             5320         4.5
+ #6     10485713             8253             5516         4.0
+ #7    227795968           119487              879         4.0
+ #8    130242560          1126879             3594         4.0
+ #9     49250304             1117                4         4.5
+ #10    70023168             7885               40         4.0
+ #1    49618944            76720             4017         4.5
+ #12   227547136           105776              166         3.5
+ #13   179979264           479440              203         3.5
+ #14   160925696           119773             2336         3.5
+ #15    55153664             6340              668         4.5
+ #16   207907840            56194               87         4.0
+ #17   389879808          2974676              212         3.5
+ #18   167407616           223885             3726         4.0
+ #19   147093504           402925              136         4.0
+ #20    10735026            31456             4178         4.0
+ #21    70707916             2929              966         4.5
+ #22     6169600            11447              781         5.0
+ #23   130583552           137951              131         4.0
+ #24    71203840                8                0         4.5
+ #25    11423008             3241              297         4.0
+ #26   188017664             5795               12         3.5
+ #28   287933440           123215               25         3.5
+ #29     4263936              782                7         4.0
+ #30   172772352             3449               23         4.0
+ #31   273844224            71856               62         3.5
+ #32    40216576            13350              489         4.5
+ #33     2386944              137                0         3.0
+ #34   105431040           180087             1101         3.5
+ #35    44129280            33426              299         4.0
+ #36   116443136           293228              110         4.0
+ #37     1646592            21609               69         3.5
+ #38    30016512             4684               10         4.0
+ #39    29518848             2104                0         4.5
+ #40    66872320            41633                6         4.0
+ #41    45229056             3610                7         4.5
+ #42   127470592             4677               12         3.0
+ #43    44241920               30                0         3.5
+ #44   107983872            48905             2691         4.5
+ #45     8044544               32                0         3.0
+ #46    37214208           446185             1359         3.5
+ #47    60320768            21825               10         3.0
+ #48   100849664           508808               99         3.0
+ #49    72748032            57500              103         3.0
+ #50    32164864             2576                4         4.0
+ #51    69079040             1572               34         4.0
+ #52    82037760             3292                2         3.0
+ #53   150195200             8932               55         4.5
+ #54   199734272           495626             5893         3.5
+ #55    13156352              812               14         3.0
+ #56    30367744             1583                2         3.5
+ #57    93420544           113936              150         4.5
+ #58    31505408             2027                2         4.0
+ #59    25997312              768                4         4.0
+ #60   182054912           373835              402         4.0
+ #61   138754048           108131               13         3.0
+ #62    13564835            18943             1787         3.5
+ #63   133688320           126312               22         3.5
+ #64    55205888            35735              378         4.0
+ #65    46922752              410                7         3.0
+ #66    63283200             1390              143         4.5
+ #67    53426176               38                2         3.5
+ #68    39505920           233270            14625         4.5
+ #69   210088960               64                0         4.5
+ #70    36399104           109349             1540         3.5
+ #71   115143680             2229                4         3.5
+ #72    56481792            14970               24         3.5
+ #73   181941248           144214             2162         3.5
+ #74   162891776           232940              683         4.0
+ #75    98108416            48407               20         3.0
+ #76    54088704             5531               37         3.5
+ #77    50155520             3393               77         4.0
+ #78    23936000            65016              274         3.5
+ #79   145293312           187529             1071         4.0
+ #80   140367872            33969              466         3.5
+ #81   281244672            48822              193         3.5
+ #82    66695168            59155              101         4.5
+ #83   169747456           252076               80         3.5
+ #84    41691136             4913                1         4.0
+ #85   122886144             1744                0         3.5
+ #86    55803904            16567             1155         4.5
+ #87   188956672           187315                9         2.0
+ #88    22185984             4781                1         4.5
+ #89    66160640               94                4         4.5
+ #90    28135424            29554               55         4.0
+ #91    27962441            32988             2489         4.0
+ #92   133238784           373519              127         3.5
+ #93   151573504           334293              919         4.0
+ #94    27069440             2302                3         3.5
+ #95   101259264            60659               57         3.0
+ #96   168192000             2562               10         4.0
+ #97    17485824             3042                6         3.5
+ #98     5234688              338               12         2.5
+ #99   237913088            16434                3         4.5
+ #100  233513984            10046                7         4.5
+ #101  110420992            29107               85         3.0
+ #102   47774720              878               48         4.0
+ #103   22259712             1140               20         3.5
+ #104  431771648            35074              403         4.5
+ #105  120357888            59639               11         3.0
+ #106   90828800             2913              357         4.0
+ #107   30796800            39722                0         3.0
+ #108  151397376            81006               25         3.5
+ #109   46880768            53465              204         3.5
+ #110   48741376           395261               88         4.5
+ #111   17145856             2021              147         4.5
+ #112   25808896              182                0         3.0
+ #113   81924096           291787              589         4.0
+ #114   19451904             2441                4         4.0
+ #115  118683648             1372               25         4.0
+ #116  723764224              773               10         4.0
+ #117  111275008           200047              177         4.0
+ #118  109616128              112                0         3.5
+ #119  120725504           148160               63         4.5
+ #120   68491264           108507              628         3.0
+ #121  122153984               46                0         3.0
+ #122  122315776            51427              874         4.0
+ #123   17010688            53821              165         3.5
+ #124    3691520            38681              563         4.0
+ #125   31387648            17776                6         4.0
+ #price sup_devices.num cont_rating       prime_genre
+ #1     3.99              38          4+             Games
+ #2     0.00              37          4+      Productivity
+ #3     0.00              37          4+           Weather
+ #4     0.00              37         12+          Shopping
+ #5     0.00              37          4+         Reference
+ #6     0.99              47          4+             Games
+ #7     0.00              37          4+           Finance
+ #8    0.00              37         12+             Music
+ #9     9.99              37          4+         Utilities
+ #10    3.99              38          4+             Games
+ #11    4.99              38          4+             Games
+ #12    7.99              37          4+             Games
+ #13    0.00              37         17+         Utilities
+ #14    0.00              37          4+           Finance
+ #15    4.99              38          4+             Games
+ #16    0.00              37          4+            Travel
+ #17    0.00              37          4+ Social Networking
+ #18    0.00              37         12+            Travel
+ #19    0.00              37         12+             Music
+ #20    2.99              47          4+             Games
+ #21    1.99              43          4+         Reference
+ #22    2.99              40          4+             Games
+ #23    0.00              37          4+            Sports
+ #24    5.99              37          4+          Business
+ #25    3.99              43          4+             Music
+ #26    0.00              37          4+  Health & Fitness
+ #27    0.00              38          9+             Games
+ #28    0.00              37          4+      Productivity
+ #29    4.99              43          4+             Music
+ #30    9.99              37          4+           Weather
+ #31    0.00              37          4+ Social Networking
+ #32    1.99              38         12+  Health & Fitness
+ #33    0.99              37          4+     Entertainment
+ #34    0.00              37         12+             Games
+ #35    0.99              37          4+  Health & Fitness
+ #36    0.00              37         12+             Music
+ #37    1.99              40          9+     Entertainment
+ #38    4.99              37          4+         Utilities
+ #39    2.99              37         17+           Weather
+ #40    2.99              37          9+             Games
+ #41    2.99              37          4+     Photo & Video
+ #42    0.00              37         12+             Music
+ #43    3.99              37          4+        Navigation
+ #44    0.00              37          4+             Music
+ #45    4.99              38          4+        Navigation
+ #46    0.00              43          4+            Travel
+ #47    1.99              37          9+     Entertainment
+ #48    0.00              38          4+             Games
+ #49    0.00              37          4+            Sports
+ #50    1.99              38          4+             Games
+ #51    1.99              37          4+           Weather
+ #52    2.99              37          4+          Business
+ #53    4.99              37          4+         Education
+ #54    0.00              37          4+           Weather
+ #55    0.99              38          4+         Lifestyle
+ #56    2.99              37         12+         Lifestyle
+ #57    0.00              37          4+      Food & Drink
+ #58    4.99              37          4+     Entertainment
+ #59    3.99              37          4+         Education
+ #60    0.00              37          4+  Health & Fitness
+ #61    0.00              37          4+          Shopping
+ #62    0.99              47          4+             Games
+ #63    0.00              37          4+          Shopping
+ #64    4.99              40          4+             Games
+ #65    4.99              37          4+         Utilities
+ #66   12.99              37          4+             Music
+ #67    0.00              37          4+             Music
+ #68    0.00              37          4+           Finance
+ #69   21.99              37          4+         Reference
+ #70    0.00              37         12+      Food & Drink
+ #71    0.00              37         17+              News
+ #72    1.99              37          4+        Navigation
+ #73    0.00              37          4+           Weather
+ #74    0.00              37          4+           Finance
+ #75    0.00              37         12+              News
+ #76    0.99              40          4+         Utilities
+ #77    1.99              43          4+         Education
+ #78    0.00              38          4+         Utilities
+ #79    0.99              43          9+     Entertainment
+ #80    0.00              37          4+  Health & Fitness
+ #81    0.00              37          4+           Finance
+ #82    1.99              40          4+             Games
+ #83    0.00              37          4+              Book
+ #84    1.99              37          9+             Games
+ #85    0.00              37          4+           Finance
+ #86    0.99              43          4+             Games
+ #87    0.00              37         17+             Games
+ #88    2.99              37          4+             Music
+ #89    3.99              37          4+             Games
+ #90    0.99              37          4+     Photo & Video
+ #91    0.99              47         12+             Games
+ #92    0.00              37          4+ Social Networking
+ #93    0.00              37         17+ Social Networking
+ #94    1.99              37          4+     Photo & Video
+ #95    0.00              37         17+ Social Networking
+ #96    2.99              37          4+             Games
+ #397    4.99              37          4+           Finance
+ #98    0.99              43          4+           Weather
+ #99    2.99              37          4+  Health & Fitness
+ #100   2.99              37          4+  Health & Fitness
+ #101   0.00              37         12+              News
+ #102   1.99              38         17+             Games
+ #103   0.99              37          4+             Games
+ #104   2.99              43          4+             Games
+ #105   0.00              37         17+            Sports
+ #106   4.99              43          4+  Health & Fitness
+ #107   0.00              37          4+     Photo & Video
+ #108   0.00              37          4+     Entertainment
+ #109   0.00              37          4+             Games
+ #110   0.99              37          4+             Games
+# 111   1.99              37          4+         Utilities
+# 112   0.00              37         17+     Entertainment
+ #113   0.00              37          4+     Entertainment
+ #114   1.99              38         17+         Utilities
+ #115   0.99              37         12+             Games
+ ##116 249.99              37          4+         Education
+ #117   0.00              37          4+         Reference
+ #118   0.00              37         12+              News
+# 119   0.00              37          4+            Sports
+# 120   0.00              37          4+         Utilities
+# 121   0.00              37          4+     Entertainment
+# 122   0.00              37          4+     Photo & Video
+ #123   0.99              43         12+             Games
+ #124   0.00              37          4+          Business
+# 125   0.99              37          4+             Games
+# [ reached 'max' / getOption("max.print") -- omitted 7072 rows ]
+
+
+
+
+# Q6.  Option 2: Use the select() function from dplyr to select which
+#      columns to use
+  new_set <- select(df,size_bytes, rating_count_tot,rating_count_ver,user_rating, price, sup_devices.num,cont_rating, prime_genre)
+ new_set
+ 
+# Q7.  What type of object have we just created?
+
+  class(new_set)
+  
+# Q8.  Print summary statistics for each column
+
+   summary(new_set)
+  #size_bytes   rating_count_tot rating_count_ver  user_rating   
+  #Min.   :0.00   Min.   : 8.00    Min.   : 5.00    Min.   : 3.00  
+  #1st Qu.:4.50   1st Qu.: 8.75    1st Qu.:11.75    1st Qu.: 5.25  
+  #Median :7.00   Median :27.00    Median :23.50    Median : 7.00  
+  #Mean   :5.75   Mean   :32.75    Mean   :26.25    Mean   :23.50  
+  #3rd Qu.:8.25   3rd Qu.:51.00    3rd Qu.:38.00    3rd Qu.:25.25  
+  #Max.   :9.00   Max.   :69.00    Max.   :53.00    Max.   :77.00  
+  #price      sup_devices.num  cont_rating   prime_genre  
+  #Min.   :20.0   Min.   :32.00   Min.   :1.0   Min.   :5.00  
+  #1st Qu.:27.5   1st Qu.:32.75   1st Qu.:4.0   1st Qu.:5.75  
+  #Median :35.0   Median :54.00   Median :5.5   Median :7.00  
+  #Mean   :35.0   Mean   :55.50   Mean   :5.0   Mean   :6.75  
+  #3rd Qu.:42.5   3rd Qu.:76.75   3rd Qu.:6.5   3rd Qu.:8.00  
+  #Max.   :50.0   Max.   :82.00   Max.   :8.0   Max.   :8.00  
+  
+
+
+
+# ---- Check for null values ----
+# Are there any missing (NA) values?
+# Q9.  If this is > 0 it tells us how many missing values the data frame contains
+
+   sum(is.na(df)) 
+  # [1] 0
+   
+# ---- Manipulating variables: Convert bytes to MB ----
+# --------------------------------------------------------------
+#
+# Task: Convert bytes to MB and store these values in a new column called size_mb
+##    1,048,576 bytes = 1 MB
+#     New columns can be created in a single step
+# Q10.  new_set$size_mb means that the new column called "size_mb" will be found in the data frame called "new_set"
+   new_set$size_mb <- new_set$size_bytes / 1048576
+   
+   
+
+# We can also give our variables "friendly names"
+# Be careful - here we are simply extracting the values from the column and placing them
+# into an object called size_mb; if the values of the column new_set$size_mb change,
+#  this change will NOT be reflected in the object called size_mb
+
+
+# Q11  Print the column names of the data frame new_set
+    names(new_set)
+   # [1] "size_bytes"       "rating_count_tot" "rating_count_ver"
+   # [4] "user_rating"      "price"            "sup_devices.num" 
+    #[7] "cont_rating"      "prime_genre"      "size_mb"       
+
+# Q12 Print the first 20 rows of the data frame
+head(new_set, 20)
+#size_bytes rating_count_tot rating_count_ver user_rating
+#1   100788224            21292               26         4.0
+#2   158578688           161065               26         4.0
+#3   100524032           188583             2822         3.5
+#4   128512000           262241              649         4.0
+#5    92774400           985920             5320         4.5
+#6    10485713             8253             5516         4.0
+#7   227795968           119487              879         4.0
+#8   130242560          1126879             3594         4.0
+#9    49250304             1117                4         4.5
+#10   70023168             7885               40         4.0
+#11   49618944            76720             4017         4.5
+#12  227547136           105776              166         3.5
+#13  179979264           479440              203         3.5
+#14  160925696           119773             2336         3.5
+#15   55153664             6340              668         4.5
+#16  207907840            56194               87         4.0
+#17  389879808          2974676              212         3.5
+#18  167407616           223885             3726         4.0
+#19  147093504           402925              136         4.0
+#20   10735026            31456             4178         4.0
+#price sup_devices.num cont_rating       prime_genre
+#1   3.99              38          4+             Games
+#2   0.00              37          4+      Productivity
+#3   0.00              37          4+           Weather
+#4   0.00              37         12+          Shopping
+#5   0.00              37          4+         Reference
+#6   0.99              47          4+             Games
+#7   0.00              37          4+           Finance
+#8   0.00              37         12+             Music
+#9   9.99              37          4+         Utilities
+#10  3.99              38          4+             Games
+#11  4.99              38          4+             Games
+#12  7.99              37          4+             Games
+#13  0.00              37         17+         Utilities
+#14  0.00              37          4+           Finance
+#15  4.99              38          4+             Games
+#16  0.00              37          4+            Travel
+#17  0.00              37          4+ Social Networking
+#18  0.00              37         12+            Travel
+#19  0.00              37         12+             Music
+#20  2.99              47          4+             Games
+size_mb
+#1   96.119141
+#2  151.232422
+#3   95.867188
+#4  122.558594
+#5   88.476562
+#6    9.999955
+#7  217.243164
+#8  124.208984
+#9   46.968750
+#10  66.779297
+#11  47.320312
+#12 217.005859
+#13 171.641602
+#14 153.470703
+#15  52.598633
+#16 198.276367
+#17 371.818359
+#8 159.652344
+#19 140.279297
+#20  10.237719
+
+# ---- Manipulating variables: Is the app free? ----
+# --------------------------------------------------------------
+
+# Q13  Task: Create a column called is_free that contains TRUE if the price is 0 and FALSE if the price is not 0
+##       The conditional operator "==" here asks the question "is each value of price equal to 0?
+##       It will return a vector of TRUE and FALSE which is stored in a new column called is_free
+new_set$is_free <- new_set$price == 0
+new_set$is_free <- ifelse(new_set$is_free == TRUE, "Free", "Paid")
+
+
+# Q14.  Task: Instead of TRUE and FALSE, update the values to be "Free" and "Paid"
+##      Here, the ifelse() function will check each value of is_free. If the
+##      value is equal to TRUE, it will be replaced with "Free", otherwise it
+##      will be replaced with "Paid"
+ifelse(is_free == 0, "Free", "Paid")
+new_set$is_free
+#[1] "Paid" "Paid" "Paid" "Paid"
+
+
+
+# Q15.  Task: At the moment the is_free column is stored as a character vector. 
+#      You need to convert it to a factor with identifiable levels.
+
+new_set$is_free <- as.factor(new_set$is_free )
+#[1] Paid Paid Paid Paid
+#Levels: Paid
+ 
+
+# ---- Univariate analysis: Is the app free? ----
+# Q16   Plot data from is_free column
+ plot(new_set$is_free)
+
+
+#       Calculate the % of free apps
+# Q17   Print a summary of the column is_free
+
+ summary(new_set$is_free)
+ #Paid 
+# 4 
+
+
+# Q18   calculate the ratio of "Free" of is_free
+
+  4056 / (3141 + 4056)
+ #[1] 0.5635682
+
+# Q19   Plot the frequency of each app genre sorted by count
+  plot(new_set$prime_genre)
+  
+
+
+
+
+#       For this section, a line of code is wrriten for it.
+#       This won't sort by count so we need to try something else
+##      There are many ways to do this!
+#       Here, we'll use ggplot2::qplot() and forcats::fct_infreq
+
+qplot(x = fct_infreq(new_set$prime_genre), data = new_set) +
+  labs(title = "Frequncy of Apps based on the category",
+       x = "Categories",
+       y = "Count") +
+  theme(axis.text.x = element_text(angle = 90,hjust = 1))
+
+
+# ---- Manipulating variables: Is the app a game? ----
+# --------------------------------------------------------------
+#
+# Q20  Task: Create a new column called is_game that has TRUE and FALSE values indicating if it is a game
+new_set$is_game <- new_set$prime_genre == "Games"
+
+# Q21 Task: Instead of TRUE and FALSE, update the values to be "Game" and "General App"
+new_set$is_game <- ifelse(new_set$is_game == TRUE, "Game", "General App")
+
+
+# Q22  Print summary statistics from each column of new_set
+summary(new_set)
+#size_bytes   rating_count_tot rating_count_ver  user_rating   
+#Min.   :0.00   Min.   : 8.00    Min.   : 5.00    Min.   : 3.00  
+#1st Qu.:4.50   1st Qu.: 8.75    1st Qu.:11.75    1st Qu.: 5.25  
+#Median :7.00   Median :27.00    Median :23.50    Median : 7.00  
+#Mean   :5.75   Mean   :32.75    Mean   :26.25    Mean   :23.50  
+#3rd Qu.:8.25   3rd Qu.:51.00    3rd Qu.:38.00    3rd Qu.:25.25  
+#Max.   :9.00   Max.   :69.00    Max.   :53.00    Max.   :77.00  
+#price      sup_devices.num  cont_rating   prime_genre   is_free 
+#Min.   :20.0   Min.   :32.00   Min.   :1.0   Min.   :5.00   Paid:4  
+#1st Qu.:27.5   1st Qu.:32.75   1st Qu.:4.0   1st Qu.:5.75           
+#Median :35.0   Median :54.00   Median :5.5   Median :7.00           
+#Mean   :35.0   Mean   :55.50   Mean   :5.0   Mean   :6.75           
+#3rd Qu.:42.5   3rd Qu.:76.75   3rd Qu.:6.5   3rd Qu.:8.00           
+#Max.   :50.0   Max.   :82.00   Max.   :8.0   Max.   :8.00           
+#is_game         
+#Length:4          
+#Class :character  
+#Mode  :character  
+# Q23  Print the first ten values of the column is_game
+new_set$is_game[1:10]
+
+# Q24 Convert is_game to a factor
+
+new_set$is_game <- as.factor(new_set$is_game)
+
+# ---- Univariate analysis: Is the app a game? ----
+
+
+# Q25   Plot data from is_game column
+plot(new_set$is_game)
+
+# ---- Manipulating variables: Convert to boolean ----
+
+#  Q26  Task: Create a column called is_game_bool that contains boolean value (0 and 1) with is_game
+#       This will be helpful for modeling purposes later
+##      Game = 1, anything else = 0
+new_set$is_game_bool <- ifelse(new_set$is_game == 'Game', 1, 0)
+
+
+
+# Q27   Print the first ten values of the column is_game_bool
+new_set$is_game_bool[1:10]
+#[1]  0  0  0  0 NA NA NA NA NA NA
+
+# ---- Univariate analysis: What is the content rating? ----
+# Apple's rating system for the App Store follows the following rubric
+## 4+: Contains no objectionable material.
+## 9+: May contain content unsuitable for children under the age of 9.
+## 12+: May contain content unsuitable for children under the age of 12.
+## 17+: May contain content unsuitable for children under the age of 17.
+# Plot the frequency of each content type
+qplot(x = cont_rating, data = new_set) +
+  labs(title = "Frequncy of Apps based on the content type",
+       x = "Content Type",
+       y = "Count")
+
+
+# ---- EDA demo ----
+## Univariate plots for continuous variables (boxplots, histograms)
+## Bivariate plots
+## Correlation
+
+# Q28  ---- Exploring price ----
+# Print summary information about the price variable
+
+summary(new_set$price)
+#Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+#20.0    27.5    35.0    35.0    42.5    50.0
+
+# Q29  Generate a boxplot of price with the y axis ranging from 0 to 25
+boxplot(new_set$price, ylim = c(0,25))
+
+# Q30   To display the help file for the function boxplot()
+?boxplot
+
+# Q31  Generate a histogram of price with the x axis ranging from 0 to 25
+hist(new_set$price, xlim = c(0,25))
+
+# Q32  Generate a density plot of price with the title Price Density Spread
+
+plot(density(new_set$price), main = "Price Density Spread")
+
+# Q33  Generate a density plot of price with the title Price Density Spread and
+#       the x axis ranging from 0 to 50
+
+
+plot(density(new_set$price), main = "Price Density Spread", xlim = c(0,50))
